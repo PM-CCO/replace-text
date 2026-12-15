@@ -3,213 +3,226 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>เครื่องมือแทนที่ข้อความในโค้ด</title>
+  <title>เครื่องมือแทนที่โค้ดตามจุดเริ่มต้น - สิ้นสุด</title>
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body {
       margin: 0;
-      padding: 24px;
-      background: #f4f6f9;
-      color: #1f2937;
+      padding: 20px;
+      background: #0f172a;
+      color: #f8fafc;
     }
     .container {
-      max-width: 1000px;
+      max-width: 1100px;
       margin: 0 auto;
-      background: #ffffff;
-      padding: 24px;
-      border-radius: 12px;
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
     }
-    h1 { margin: 0 0 6px; font-size: 22px; }
-    p.sub { margin: 0 0 20px; color: #6b7280; font-size: 14px; }
-    .grid-2 {
+    h1 {
+      font-size: 1.4rem;
+      margin-bottom: 16px;
+      color: #38bdf8;
+    }
+    .grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 16px;
-      margin-bottom: 14px;
     }
-    @media (max-width: 700px) {
-      .grid-2 { grid-template-columns: 1fr; }
+    @media (max-width: 768px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: #1e293b;
+      padding: 16px;
+      border-radius: 10px;
+      border: 1px solid #334155;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
     }
     label {
-      display: block;
+      font-size: 0.9rem;
       font-weight: 600;
-      margin-bottom: 6px;
-      font-size: 14px;
+      color: #cbd5e1;
+    }
+    input[type="text"], textarea {
+      width: 100%;
+      background: #0f172a;
+      color: #f1f5f9;
+      border: 1px solid #475569;
+      border-radius: 6px;
+      padding: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.85rem;
     }
     textarea {
-      width: 100%;
-      border: 1px solid #d1d5db;
-      border-radius: 8px;
-      padding: 12px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 13px;
-      line-height: 1.5;
       resize: vertical;
-      background: #fafafa;
+      min-height: 160px;
     }
-    textarea:focus {
-      outline: none;
-      border-color: #2563eb;
-      background: #ffffff;
-    }
-    .find-box, .replace-box { min-height: 95px; }
-    .code-box { min-height: 220px; }
-    .options {
+    .tall { min-height: 360px; }
+    .row {
       display: flex;
-      flex-wrap: wrap;
-      gap: 16px;
-      align-items: center;
-      margin: 12px 0 18px;
-      font-size: 14px;
-    }
-    .options label {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-weight: 500;
-      margin: 0;
-      cursor: pointer;
-    }
-    .actions {
-      display: flex;
-      flex-wrap: wrap;
       gap: 10px;
-      margin-bottom: 18px;
+      align-items: center;
+      flex-wrap: wrap;
     }
     button {
+      background: #0284c7;
+      color: white;
       border: none;
-      border-radius: 8px;
       padding: 10px 16px;
-      font-size: 14px;
+      border-radius: 6px;
       font-weight: 600;
       cursor: pointer;
-      transition: 0.15s;
+      font-size: 0.9rem;
     }
-    .btn-primary { background: #2563eb; color: #fff; }
-    .btn-primary:hover { background: #1d4ed8; }
-    .btn-success { background: #059669; color: #fff; }
-    .btn-success:hover { background: #047857; }
-    .btn-secondary { background: #e5e7eb; color: #1f2937; }
-    .btn-secondary:hover { background: #d1d5db; }
+    button:hover { background: #0369a1; }
+    button.secondary { background: #334155; }
+    button.secondary:hover { background: #475569; }
+    button.success { background: #059669; }
+    button.success:hover { background: #047857; }
     .status {
-      font-size: 13px;
-      color: #047857;
-      background: #ecfdf5;
-      border: 1px solid #a7f3d0;
-      padding: 10px 14px;
-      border-radius: 8px;
-      margin-bottom: 14px;
+      font-size: 0.85rem;
+      padding: 8px 12px;
+      border-radius: 6px;
       display: none;
+    }
+    .status.ok { display: block; background: #064e3b; color: #6ee7b7; }
+    .status.err { display: block; background: #7f1d1d; color: #fca5a5; }
+    .checkbox-label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: normal;
+      font-size: 0.85rem;
+      cursor: pointer;
     }
   </style>
 </head>
 <body>
   <div class="container">
-    <h1>แทนที่ข้อความในโค้ด (Find & Replace)</h1>
-    <p class="sub">วางโค้ดต้นฉบับ ใส่ข้อความที่ต้องการเอาออกและข้อความใหม่ แล้วกดแทนที่ได้เลย</p>
+    <h1>เครื่องมือแทนที่โค้ด (จุดเริ่มต้น → จุดสิ้นสุด)</h1>
 
-    <div class="grid-2">
-      <div>
-        <label for="findText">ข้อความเดิม (เอาออก)</label>
-        <textarea id="findText" class="find-box" placeholder="วางข้อความหรือโค้ดส่วนเดิมที่ต้องการลบออก..."></textarea>
+    <div class="grid">
+      <!-- ฝั่งซ้าย: ข้อมูลนำเข้า -->
+      <div class="card">
+        <div class="row" style="justify-content: space-between;">
+          <label for="originalCode">1. โค้ดเดิม</label>
+          <input type="file" id="fileInput" style="font-size: 0.8rem;" />
+        </div>
+        <textarea id="originalCode" placeholder="วางโค้ดเดิมทั้งหมดที่นี่ หรือเลือกไฟล์ด้านบน..."></textarea>
+
+        <label for="startMarker">2. จุดเริ่มต้น</label>
+        <input type="text" id="startMarker" placeholder="เช่น // START หรือ function oldName() {" />
+
+        <label for="endMarker">3. จุดสิ้นสุด</label>
+        <input type="text" id="endMarker" placeholder="เช่น // END หรือ }" />
+
+        <label class="checkbox-label">
+          <input type="checkbox" id="replaceMarkers" />
+          แทนที่ทับรวมทั้งข้อความ "จุดเริ่มต้น" และ "จุดสิ้นสุด" ด้วย (ถ้าไม่ติ๊ก จะเก็บจุดเริ่มต้น/สิ้นสุดไว้แล้วเปลี่ยนเฉพาะข้างใน)
+        </label>
+
+        <label for="newCode">4. ใส่โค้ดใหม่</label>
+        <textarea id="newCode" placeholder="วางโค้ดใหม่ที่ต้องการนำไปแทนที่..."></textarea>
+
+        <button onclick="processReplace()">แทนที่โค้ด</button>
+        <div id="status" class="status"></div>
       </div>
-      <div>
-        <label for="replaceText">ข้อความใหม่ (ใส่แทนที่)</label>
-        <textarea id="replaceText" class="replace-box" placeholder="วางข้อความหรือโค้ดใหม่ที่ต้องการใส่แทน..."></textarea>
+
+      <!-- ฝั่งขวา: ผลลัพธ์ -->
+      <div class="card">
+        <div class="row" style="justify-content: space-between;">
+          <label for="resultCode">5. ได้โค้ดใหม่</label>
+          <div class="row">
+            <button class="secondary" onclick="copyResult()">คัดลอกโค้ด</button>
+            <button class="success" onclick="downloadResult()">ดาวน์โหลดไฟล์</button>
+          </div>
+        </div>
+        <textarea id="resultCode" class="tall" readonly placeholder="ผลลัพธ์โค้ดใหม่จะแสดงที่นี่..."></textarea>
+        <div class="row">
+          <label for="fileName" style="font-weight: normal;">ชื่อไฟล์ดาวน์โหลด:</label>
+          <input type="text" id="fileName" value="updated-code.html" style="width: 220px;" />
+        </div>
       </div>
-    </div>
-
-    <div class="options">
-      <label><input type="checkbox" id="replaceAll" checked /> แทนที่ทั้งหมดที่เจอ</label>
-      <label><input type="checkbox" id="caseSensitive" checked /> สนใจตัวพิมพ์เล็ก-ใหญ่</label>
-      <label><input type="checkbox" id="useRegex" /> ใช้ Regex (ขั้นสูง)</label>
-    </div>
-
-    <div class="actions">
-      <button class="btn-primary" onclick="runReplace()">แทนที่ข้อความ</button>
-      <button class="btn-success" onclick="copyResult()">คัดลอกผลลัพธ์</button>
-      <button class="btn-secondary" onclick="downloadResult()">ดาวน์โหลดเป็นไฟล์</button>
-      <button class="btn-secondary" onclick="clearAll()">ล้างทั้งหมด</button>
-    </div>
-
-    <div id="statusBox" class="status"></div>
-
-    <div>
-      <label for="sourceCode">โค้ด / ผลลัพธ์</label>
-      <textarea id="sourceCode" class="code-box" placeholder="วางโค้ดทั้งหมดที่นี่ ผลลัพธ์หลังแทนที่จะอัปเดตในช่องนี้ทันที..."></textarea>
     </div>
   </div>
 
   <script>
-    function showStatus(msg, isError = false) {
-      const box = document.getElementById("statusBox");
-      box.style.display = "block";
-      box.style.color = isError ? "#b91c1c" : "#047857";
-      box.style.background = isError ? "#fef2f2" : "#ecfdf5";
-      box.style.borderColor = isError ? "#fecaca" : "#a7f3d0";
-      box.textContent = msg;
+    let uploadedFileName = "updated-code.html";
+
+    // โหลดไฟล์จากเครื่องเข้าช่องโค้ดเดิม
+    document.getElementById("fileInput").addEventListener("change", function (e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      uploadedFileName = file.name;
+      document.getElementById("fileName").value = uploadedFileName;
+
+      const reader = new FileReader();
+      reader.onload = function (evt) {
+        document.getElementById("originalCode").value = evt.target.result;
+      };
+      reader.readAsText(file, "UTF-8");
+    });
+
+    function showStatus(msg, isError) {
+      const el = document.getElementById("status");
+      el.textContent = msg;
+      el.className = "status " + (isError ? "err" : "ok");
     }
 
-    function escapeRegExp(str) {
-      return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    function processReplace() {
+      const original = document.getElementById("originalCode").value;
+      const startMarker = document.getElementById("startMarker").value;
+      const endMarker = document.getElementById("endMarker").value;
+      const newCode = document.getElementById("newCode").value;
+      const replaceMarkers = document.getElementById("replaceMarkers").checked;
+
+      if (!original) return showStatus("กรุณาใส่โค้ดเดิมก่อนครับ", true);
+      if (!startMarker) return showStatus("กรุณาระบุจุดเริ่มต้น", true);
+      if (!endMarker) return showStatus("กรุณาระบุจุดสิ้นสุด", true);
+
+      const startIdx = original.indexOf(startMarker);
+      if (startIdx === -1) {
+        return showStatus("ไม่พบข้อความ 'จุดเริ่มต้น' ในโค้ดเดิม", true);
+      }
+
+      const searchEndFrom = startIdx + startMarker.length;
+      const endIdx = original.indexOf(endMarker, searchEndFrom);
+      if (endIdx === -1) {
+        return showStatus("ไม่พบข้อความ 'จุดสิ้นสุด' ต่อจากจุดเริ่มต้น", true);
+      }
+
+      let updated = "";
+      if (replaceMarkers) {
+        // แทนที่ทับรวมจุดเริ่มต้นและจุดสิ้นสุด
+        updated = original.slice(0, startIdx) + newCode + original.slice(endIdx + endMarker.length);
+      } else {
+        // คงจุดเริ่มต้นและจุดสิ้นสุดไว้ แทนที่เฉพาะส่วนตรงกลาง
+        updated = original.slice(0, searchEndFrom) + "\n" + newCode + "\n" + original.slice(endIdx);
+      }
+
+      document.getElementById("resultCode").value = updated;
+      showStatus("แทนที่โค้ดเรียบร้อยแล้วครับ", false);
     }
 
-    function runReplace() {
-      const codeEl = document.getElementById("sourceCode");
-      const findVal = document.getElementById("findText").value;
-      const replaceVal = document.getElementById("replaceText").value;
-      const replaceAll = document.getElementById("replaceAll").checked;
-      const caseSensitive = document.getElementById("caseSensitive").checked;
-      const useRegex = document.getElementById("useRegex").checked;
-
-      if (!findVal) {
-        showStatus("กรุณาใส่ 'ข้อความเดิม' ที่ต้องการแทนที่ก่อนครับ", true);
-        return;
-      }
-
-      try {
-        const flags = (replaceAll ? "g" : "") + (caseSensitive ? "" : "i");
-        const pattern = useRegex ? findVal : escapeRegExp(findVal);
-        const regex = new RegExp(pattern, flags);
-
-        const matches = codeEl.value.match(regex);
-        const count = matches ? matches.length : 0;
-
-        codeEl.value = codeEl.value.replace(regex, replaceVal);
-        showStatus(`แทนที่สำเร็จ จำนวน ${count} จุด`);
-      } catch (err) {
-        showStatus("รูปแบบ Regex ไม่ถูกต้อง: " + err.message, true);
-      }
-    }
-
-    async function copyResult() {
-      const text = document.getElementById("sourceCode").value;
-      if (!text) {
-        showStatus("ไม่มีข้อความให้คัดลอกครับ", true);
-        return;
-      }
-      await navigator.clipboard.writeText(text);
-      showStatus("คัดลอกผลลัพธ์ลงคลิปบอร์ดแล้ว");
+    function copyResult() {
+      const result = document.getElementById("resultCode").value;
+      if (!result) return showStatus("ยังไม่มีโค้ดใหม่ให้คัดลอก", true);
+      navigator.clipboard.writeText(result).then(() => {
+        showStatus("คัดลอกโค้ดใหม่ลงคลิปบอร์ดแล้ว", false);
+      });
     }
 
     function downloadResult() {
-      const text = document.getElementById("sourceCode").value;
-      const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+      const result = document.getElementById("resultCode").value;
+      if (!result) return showStatus("ยังไม่มีโค้ดใหม่ให้ดาวน์โหลด", true);
+      const name = document.getElementById("fileName").value.trim() || "updated-code.html";
+      const blob = new Blob([result], { type: "text/plain;charset=utf-8" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = "updated-code.txt";
+      a.download = name;
       a.click();
       URL.revokeObjectURL(url);
-      showStatus("ดาวน์โหลดไฟล์ updated-code.txt แล้ว");
-    }
-
-    function clearAll() {
-      document.getElementById("findText").value = "";
-      document.getElementById("replaceText").value = "";
-      document.getElementById("sourceCode").value = "";
-      document.getElementById("statusBox").style.display = "none";
     }
   </script>
 </body>
