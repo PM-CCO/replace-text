@@ -3,227 +3,237 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>เครื่องมือแทนที่โค้ดตามจุดเริ่มต้น - สิ้นสุด</title>
+  <title>Universal HTML Patcher — เครื่องมือตัดต่อและแทนที่โค้ดอเนกประสงค์</title>
   <style>
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body {
-      margin: 0;
-      padding: 20px;
-      background: #0f172a;
-      color: #f8fafc;
+    :root {
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
     }
-    .container {
-      max-width: 1100px;
-      margin: 0 auto;
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      max-width: 960px;
+      margin: 28px auto;
+      padding: 0 16px 48px;
+      line-height: 1.55;
+      color: var(--text);
+      background: var(--bg);
     }
     h1 {
-      font-size: 1.4rem;
-      margin-bottom: 16px;
-      color: #38bdf8;
+      font-size: 1.5rem;
+      margin-bottom: 4px;
     }
-    .grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 16px;
-    }
-    @media (max-width: 768px) {
-      .grid { grid-template-columns: 1fr; }
+    .subtitle {
+      color: var(--muted);
+      margin-top: 0;
+      margin-bottom: 20px;
+      font-size: 0.95rem;
     }
     .card {
-      background: #1e293b;
-      padding: 16px;
-      border-radius: 10px;
-      border: 1px solid #334155;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 12px;
     }
     label {
-      font-size: 0.9rem;
+      display: block;
       font-weight: 600;
-      color: #cbd5e1;
+      font-size: 0.9rem;
+      margin-bottom: 6px;
     }
-    input[type="text"], textarea {
+    .hint {
+      font-weight: 400;
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+    input[type="text"], select, textarea {
       width: 100%;
-      background: #0f172a;
-      color: #f1f5f9;
-      border: 1px solid #475569;
-      border-radius: 6px;
-      padding: 10px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 0.85rem;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13px;
+      box-sizing: border-box;
+      background: #fff;
+    }
+    input[type="text"]:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
     }
     textarea {
+      min-height: 190px;
       resize: vertical;
-      min-height: 160px;
     }
-    .tall { min-height: 360px; }
     .row {
       display: flex;
+      flex-wrap: wrap;
       gap: 10px;
       align-items: center;
-      flex-wrap: wrap;
+      margin-top: 12px;
     }
     button {
-      background: #0284c7;
-      color: white;
+      background: var(--primary);
+      color: #fff;
       border: none;
       padding: 10px 16px;
-      border-radius: 6px;
+      border-radius: 8px;
+      font-size: 14px;
       font-weight: 600;
       cursor: pointer;
-      font-size: 0.9rem;
     }
-    button:hover { background: #0369a1; }
-    button.secondary { background: #334155; }
-    button.secondary:hover { background: #475569; }
-    button.success { background: #059669; }
-    button.success:hover { background: #047857; }
-    .status {
-      font-size: 0.85rem;
-      padding: 8px 12px;
-      border-radius: 6px;
-      display: none;
+    button:hover {
+      background: var(--primary-hover);
     }
-    .status.ok { display: block; background: #064e3b; color: #6ee7b7; }
-    .status.err { display: block; background: #7f1d1d; color: #fca5a5; }
-    .checkbox-label {
+    button.secondary {
+      background: #e2e8f0;
+      color: #1e293b;
+    }
+    button.secondary:hover {
+      background: #cbd5e1;
+    }
+    button.success {
+      background: #059669;
+    }
+    button.success:hover {
+      background: #047857;
+    }
+    button.danger {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+    button.danger:hover {
+      background: #fecaca;
+    }
+    .options {
       display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-top: 12px;
+      font-size: 0.88rem;
+    }
+    .options label {
+      display: inline-flex;
       align-items: center;
       gap: 6px;
-      font-weight: normal;
-      font-size: 0.85rem;
+      font-weight: 500;
+      margin: 0;
       cursor: pointer;
+    }
+    .status {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      display: none;
+      white-space: pre-wrap;
+      font-size: 0.92rem;
+    }
+    .ok {
+      display: block;
+      background: #ecfdf5;
+      color: #065f46;
+      border: 1px solid #a7f3d0;
+    }
+    .err {
+      display: block;
+      background: #fef2f2;
+      color: #991b1b;
+      border: 1px solid #fecaca;
+    }
+    pre {
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 12px;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 12px;
+      max-height: 220px;
+      margin: 6px 0 0;
+    }
+    .badge {
+      display: inline-block;
+      background: #dbeafe;
+      color: #1e40af;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      margin-left: 6px;
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <h1>เครื่องมือแทนที่โค้ด (จุดเริ่มต้น → จุดสิ้นสุด)</h1>
+  <h1>Universal HTML / Text Patcher</h1>
+  <p class="subtitle">
+    เครื่องมือค้นหาและแทนที่โค้ดแบบกำหนดขอบเขตเอง ใช้ได้กับไฟล์ HTML, JS, CSS หรือ Text ทุกประเภท
+  </p>
 
-    <div class="grid">
-      <!-- ฝั่งซ้าย: ข้อมูลนำเข้า -->
-      <div class="card">
-        <div class="row" style="justify-content: space-between;">
-          <label for="originalCode">1. โค้ดเดิม</label>
-          <input type="file" id="fileInput" style="font-size: 0.8rem;" />
-        </div>
-        <textarea id="originalCode" placeholder="วางโค้ดเดิมทั้งหมดที่นี่ หรือเลือกไฟล์ด้านบน..."></textarea>
-
-        <label for="startMarker">2. จุดเริ่มต้น</label>
-        <input type="text" id="startMarker" placeholder="เช่น // START หรือ function oldName() {" />
-
-        <label for="endMarker">3. จุดสิ้นสุด</label>
-        <input type="text" id="endMarker" placeholder="เช่น // END หรือ }" />
-
-        <label class="checkbox-label">
-          <input type="checkbox" id="replaceMarkers" />
-          แทนที่ทับรวมทั้งข้อความ "จุดเริ่มต้น" และ "จุดสิ้นสุด" ด้วย (ถ้าไม่ติ๊ก จะเก็บจุดเริ่มต้น/สิ้นสุดไว้แล้วเปลี่ยนเฉพาะข้างใน)
-        </label>
-
-        <label for="newCode">4. ใส่โค้ดใหม่</label>
-        <textarea id="newCode" placeholder="วางโค้ดใหม่ที่ต้องการนำไปแทนที่..."></textarea>
-
-        <button onclick="processReplace()">แทนที่โค้ด</button>
-        <div id="status" class="status"></div>
-      </div>
-
-      <!-- ฝั่งขวา: ผลลัพธ์ -->
-      <div class="card">
-        <div class="row" style="justify-content: space-between;">
-          <label for="resultCode">5. ได้โค้ดใหม่</label>
-          <div class="row">
-            <button class="secondary" onclick="copyResult()">คัดลอกโค้ด</button>
-            <button class="success" onclick="downloadResult()">ดาวน์โหลดไฟล์</button>
-          </div>
-        </div>
-        <textarea id="resultCode" class="tall" readonly placeholder="ผลลัพธ์โค้ดใหม่จะแสดงที่นี่..."></textarea>
-        <div class="row">
-          <label for="fileName" style="font-weight: normal;">ชื่อไฟล์ดาวน์โหลด:</label>
-          <input type="text" id="fileName" value="updated-code.html" style="width: 220px;" />
-        </div>
-      </div>
+  <!-- ส่วนที่ 1: เลือกไฟล์ -->
+  <div class="card">
+    <label for="fileInput">1. เลือกไฟล์ต้นฉบับ <span id="activeFileBadge" class="badge" style="display:none;"></span></label>
+    <input type="file" id="fileInput" accept=".html,.htm,.txt,.js,.css,.json,.xml" />
+    <div class="row" id="chainRow" style="display:none;">
+      <button type="button" id="useUpdatedBtn" class="secondary">ใช้ผลลัพธ์ล่าสุดเป็นไฟล์ตั้งต้นต่อ (แก้จุดถัดไป)</button>
+      <button type="button" id="downloadCurrentBtn" class="success">ดาวน์โหลดไฟล์ล่าสุด</button>
     </div>
   </div>
 
-  <script>
-    let uploadedFileName = "updated-code.html";
+  <!-- ส่วนที่ 2: กำหนดจุดค้นหา (รองรับ Preset) -->
+  <div class="card">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+      <label style="margin:0;">2. กำหนดตำแหน่งที่ต้องการลบและแทนที่</label>
+      <div style="display:flex; gap:6px; align-items:center;">
+        <select id="presetSelect" style="width:auto; min-width:210px;">
+          <option value="">-- เลือกสูตรที่บันทึกไว้ (Preset) --</option>
+        </select>
+        <button type="button" id="savePresetBtn" class="secondary" style="padding:7px 12px; font-size:12px;">บันทึกสูตรนี้</button>
+        <button type="button" id="deletePresetBtn" class="danger" style="padding:7px 10px; font-size:12px;">ลบ</button>
+      </div>
+    </div>
 
-    // โหลดไฟล์จากเครื่องเข้าช่องโค้ดเดิม
-    document.getElementById("fileInput").addEventListener("change", function (e) {
-      const file = e.target.files[0];
-      if (!file) return;
-      uploadedFileName = file.name;
-      document.getElementById("fileName").value = uploadedFileName;
+    <div class="grid-3">
+      <div>
+        <label for="startMarker">เริ่มลบตั้งแต่ <span class="hint">(จำเป็น)</span></label>
+        <input type="text" id="startMarker" placeholder='เช่น <script id="__MAKMAI_OWNER_UPGRADE__">' />
+      </div>
+      <div>
+        <label for="endMarker">จนถึง <span class="hint">(จำเป็น)</span></label>
+        <input type="text" id="endMarker" placeholder="เช่น </script>" />
+      </div>
+      <div>
+        <label for="beforeAnchor">ที่อยู่ก่อนหน้า <span class="hint">(ไม่บังคับ — ช่วยระบุจุดซ้ำ)</span></label>
+        <input type="text" id="beforeAnchor" placeholder="เช่น </body></html>" />
+      </div>
+    </div>
 
-      const reader = new FileReader();
-      reader.onload = function (evt) {
-        document.getElementById("originalCode").value = evt.target.result;
-      };
-      reader.readAsText(file, "UTF-8");
-    });
+    <div class="options">
+      <label>
+        <input type="checkbox" id="ignoreCase" checked />
+        ไม่สนตัวพิมพ์เล็ก-ใหญ่ (Case-insensitive)
+      </label>
+      <label>
+        <input type="checkbox" id="includeMarkers" checked />
+        ลบรวมคำในช่อง "เริ่มลบตั้งแต่" และ "จนถึง" ด้วย
+      </label>
+      <label>
+        <input type="checkbox" id="pickLastMatch" checked />
+        เลือกชุดที่อยู่ใกล้จุด "ก่อนหน้า" มากที่สุด (หรือชุดสุดท้ายในไฟล์)
+      </label>
+    </div>
+  </div>
 
-    function showStatus(msg, isError) {
-      const el = document.getElementById("status");
-      el.textContent = msg;
-      el.className = "status " + (isError ? "err" : "ok");
-    }
-
-    function processReplace() {
-      const original = document.getElementById("originalCode").value;
-      const startMarker = document.getElementById("startMarker").value;
-      const endMarker = document.getElementById("endMarker").value;
-      const newCode = document.getElementById("newCode").value;
-      const replaceMarkers = document.getElementById("replaceMarkers").checked;
-
-      if (!original) return showStatus("กรุณาใส่โค้ดเดิมก่อนครับ", true);
-      if (!startMarker) return showStatus("กรุณาระบุจุดเริ่มต้น", true);
-      if (!endMarker) return showStatus("กรุณาระบุจุดสิ้นสุด", true);
-
-      const startIdx = original.indexOf(startMarker);
-      if (startIdx === -1) {
-        return showStatus("ไม่พบข้อความ 'จุดเริ่มต้น' ในโค้ดเดิม", true);
-      }
-
-      const searchEndFrom = startIdx + startMarker.length;
-      const endIdx = original.indexOf(endMarker, searchEndFrom);
-      if (endIdx === -1) {
-        return showStatus("ไม่พบข้อความ 'จุดสิ้นสุด' ต่อจากจุดเริ่มต้น", true);
-      }
-
-      let updated = "";
-      if (replaceMarkers) {
-        // แทนที่ทับรวมจุดเริ่มต้นและจุดสิ้นสุด
-        updated = original.slice(0, startIdx) + newCode + original.slice(endIdx + endMarker.length);
-      } else {
-        // คงจุดเริ่มต้นและจุดสิ้นสุดไว้ แทนที่เฉพาะส่วนตรงกลาง
-        updated = original.slice(0, searchEndFrom) + "\n" + newCode + "\n" + original.slice(endIdx);
-      }
-
-      document.getElementById("resultCode").value = updated;
-      showStatus("แทนที่โค้ดเรียบร้อยแล้วครับ", false);
-    }
-
-    function copyResult() {
-      const result = document.getElementById("resultCode").value;
-      if (!result) return showStatus("ยังไม่มีโค้ดใหม่ให้คัดลอก", true);
-      navigator.clipboard.writeText(result).then(() => {
-        showStatus("คัดลอกโค้ดใหม่ลงคลิปบอร์ดแล้ว", false);
-      });
-    }
-
-    function downloadResult() {
-      const result = document.getElementById("resultCode").value;
-      if (!result) return showStatus("ยังไม่มีโค้ดใหม่ให้ดาวน์โหลด", true);
-      const name = document.getElementById("fileName").value.trim() || "updated-code.html";
-      const blob = new Blob([result], { type: "text/plain;charset=utf-8" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = name;
-      a.click();
-      URL.revokeObjectURL(url);
-    }
-  </script>
-</body>
-</html>
+  <!-- ส่วนที่ 3: โค้ดใหม่ -->
+  <div class="card">
+    <label for="newCode">3. วางโค้ดชุดใหม่ที่ต้องการนำไปแทนที่ <span class="hint">(หากปล่อยว่างจะถือว่าลบออกเฉย ๆ)</span></label>
+    <textarea id="newCode" placeholder="วางโค้ดใหม่ที่นี่
